@@ -1,0 +1,1 @@
+# Galaxy-Trend-Plus.Android-7.1.2-Lineage-OS-14.1
