@@ -52,11 +52,14 @@ jobs:
           img2simg work/system.img work/system_sparse.img
           rm -f work/rom/system.new.dat work/rom/system.transfer.list work/rom/system.patch.dat
           touch work/rom/system.patch.dat
+          sed -i 's/import imp/import types/g' tools/img2sdat/common.py
+          sed -i 's/imp.new_module/types.ModuleType/g' tools/img2sdat/common.py
           python3 tools/img2sdat/img2sdat.py work/system_sparse.img -o work/rom -v 4
           rm -f work/system.img work/system_sparse.img
 
           cd work/rom
           zip -r9 -q ../../lineage-14.1-20170819-REPACK-kyleproxx.zip .
+
 
       - name: 6. Hazır ZIP Dosyasını İndirmeye Açma
         uses: actions/upload-artifact@v4
