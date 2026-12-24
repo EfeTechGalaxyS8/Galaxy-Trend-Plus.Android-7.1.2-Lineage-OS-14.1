@@ -38,7 +38,7 @@ jobs:
       - name: 4. Senin Dosyalarını Uygulama
         run: |
           if [ -d system ] && [ "$(ls -A system)" ]; then
-            sudo cp -rf system/* work/mnt/
+            sudo rsync -a --delete --exclude='lost+found' system/ work/mnt/
           fi
 
           if [ -f boot.img ]; then
