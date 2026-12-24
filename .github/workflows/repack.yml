@@ -1,0 +1,63 @@
+name: Repack LineageOS 14.1 ZIP (kyleproxx)
+
+on:
+  workflow_dispatch:
+    inputs:
+      rom_url:
+        description: 'Releases ZIP indirme linki'
+        required: true
+        default: 'https://github.com'
+        type: string
+
+jobs:
+  repack-zip:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Repo İçeriğini Çekme
+        uses: actions/checkout@v4
+
+      - name: 2. Paketleme Araçlarını Kurma
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip zip wget python3 python-is-python3 android-sdk-libsparse-utils e2fsprogs git
+          mkdir -p tools
+          git clone https://github.com tools/sdat2img
+          git clone https://github.com tools/img2sdat
+
+      - name: 3. Orijinal ZIP ve system.new.dat Açma
+        run: |
+          mkdir -p work/rom work/mnt
+          wget -O work/orig.zip "${{ github.event.inputs.rom_url }}"
+          unzip -q work/orig.zip -d work/rom
+          python3 tools/sdat2img/sdat2img.py work/rom/system.transfer.list work/rom/system.new.dat work/system.img
+          sudo mount -o loop,rw work/system.img work/mnt
+
+      - name: 4. Senin Dosyalarını Uygulama
+        run: |
+          if [ -d system ] && [ "$(ls -A system)" ]; then
+            sudo cp -rf system/* work/mnt/
+          fi
+
+          if [ -f boot.img ]; then
+            cp -f boot.img work/rom/boot.img
+          fi
+
+      - name: 5. Tekrar system.new.dat ve ZIP Oluşturma
+        run: |
+          sudo umount work/mnt
+          e2fsck -fy work/system.img || true
+          img2simg work/system.img work/system_sparse.img
+          rm -f work/rom/system.new.dat work/rom/system.transfer.list work/rom/system.patch.dat
+          touch work/rom/system.patch.dat
+          python3 tools/img2sdat/img2sdat.py work/system_sparse.img -o work/rom -v 4
+          rm -f work/system.img work/system_sparse.img
+
+          cd work/rom
+          zip -r9 -q ../../lineage-14.1-20170819-REPACK-kyleproxx.zip .
+
+      - name: 6. Hazır ZIP Dosyasını İndirmeye Açma
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineage-14.1-kyleproxx-REPACK
+          path: lineage-14.1-20170819-REPACK-kyleproxx.zip
