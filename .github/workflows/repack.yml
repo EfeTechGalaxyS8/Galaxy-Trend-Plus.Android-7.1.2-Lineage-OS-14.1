@@ -6,7 +6,6 @@ on:
       rom_url:
         description: 'Releases ZIP indirme linki'
         required: true
-        default: 'https://github.com'
         type: string
 
 jobs:
@@ -18,12 +17,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: 2. Paketleme Araçlarını Kurma
+        env:
+         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sudo apt-get update
           sudo apt-get install -y unzip zip wget python3 python-is-python3 android-sdk-libsparse-utils e2fsprogs git
           mkdir -p tools
-          git clone https://github.com tools/sdat2img
-          git clone https://github.com tools/img2sdat
+          gh repo clone xpirt/sdat2img tools/sdat2img
+          gh repo clone xpirt/img2sdat tools/img2sdat
+
 
       - name: 3. Orijinal ZIP ve system.new.dat Açma
         run: |
