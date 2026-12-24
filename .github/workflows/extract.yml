@@ -1,0 +1,52 @@
+name: Extract System Files to Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      rom_url:
+        description: 'Releases ZIP indirme linki'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Repoyu Çekme
+        uses: actions/checkout@v4
+
+      - name: 2. Araçları Kurma
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip wget python3 python-is-python3
+          gh repo clone xpirt/sdat2img tools/sdat2img
+
+      - name: 3. ROM İçindeki Sistem Dosyalarını Çıkarma
+        run: |
+          mkdir -p work/rom work/mnt system
+          wget -O work/orig.zip "${{ github.event.inputs.rom_url }}"
+          unzip -q work/orig.zip -d work/rom
+          python3 tools/sdat2img/sdat2img.py work/rom/system.transfer.list work/rom/system.new.dat work/system.img
+          sudo mount -o loop,ro work/system.img work/mnt
+
+          # 95 MB altındaki tüm sistem dosyalarını repodaki system/ klasörüne kopyala
+          sudo rsync -a --max-size=95m work/mnt/ system/
+          sudo chown -R $USER:$USER system/
+          cp -f work/rom/boot.img boot.img || true
+
+          sudo umount work/mnt
+          rm -rf work tools
+
+      - name: 4. Çıkarılan Dosyaları Repoya Kaydetme (Push)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add system/ boot.img
+          git commit -m "Orijinal sistem dosyaları çıkarıldı" || exit 0
+          git push
