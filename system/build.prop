@@ -149,3 +149,5 @@ net.bt.name=Android
 dalvik.vm.stack-trace-file=/data/anr/traces.txt
 ro.bootimage.build.fingerprint=samsung/lineage_kyleproxx/kyleproxx:7.1.2/NJH47F/823074de9f:userdebug/test-keys
 ro.expect.recovery_id=0x7b955f51401a90b2196d4ea105b1a609bef1dfc8000000000000000000000000
+ro.radio.noril=true
+persist.radio.noril=true
